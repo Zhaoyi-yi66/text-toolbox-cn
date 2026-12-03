@@ -273,7 +273,7 @@ textarea.mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
         <span style="font-size:11.8px;color:var(--muted)">快捷键 Ctrl / ⌘ + Enter</span>
       </div>
       <div class="hint">
-        改了选项会自动重算。<b>「合并被硬断开的句子」</b>专治微信、PDF 复制后一句话被拆成好几行的情况 —— 会按标点判断，不会把标题和列表拼坏。<b>「清除 Markdown 标记」</b>只去符号、留文字：** 加粗、~~ 删除线、行首的 # 标题符和 &gt; 引用符、--- 分隔线，代码块里的内容不受影响。<b>「小红书排版」</b>会识别美食、旅行、职场、学习、好物、情绪等内容，再从对应主题中搭配表情；正文只做稀疏点缀，不会每行都加。想换风格可点「换一批表情」，表情和位置都会重新组合，也可以直接在结果里手动改。
+        改了选项会自动重算。<b>「合并被硬断开的句子」</b>专治微信、PDF 复制后一句话被拆成好几行的情况 —— 会按标点判断，不会把标题和列表拼坏。<b>「清除 Markdown 标记」</b>只去符号、留文字：** 加粗、~~ 删除线、行首的 # 标题符和 &gt; 引用符、--- 分隔线，代码块里的内容不受影响。<b>「小红书排版」</b>会识别美食、旅行、职场、学习、好物、情绪等内容，再从对应主题中搭配表情；✅、🔅、‼️、🔺、🔻、⛳️、🍒 等常用符号会优先出现，但同一篇不会扎堆重复。正文只做稀疏点缀，想换风格可点「换一批表情」。
       </div>
     </div>
   </section>
@@ -511,10 +511,18 @@ function cleanText(text, o){
 
 /* ---------------- 小红书排版 ---------------- */
 const XHS_POOLS = {
-  title: ['✨','🌟','🔥','💡','📌','🎯','💫','⭐️','🪄','🔔','🧩','💎','🧡','🌈','📝','🔍','🪧','🗂️'],
-  body:  ['🌿','🍃','🌸','🫧','☁️','🌷','🧸','💌','🪴','🌾','🪻','🌱','🍂','🕊️','🪶','🦋','🪺','🎐','🫙','🧺','🪵','🕯️'],
-  list:  ['✅','🔸','📍','💡','🔶','🎯','▫️','🔖','🟠','🟡','🟢','🟣','🧷','🗒️','📎','🔹','➰','〰️'],
-  end:   ['💕','🥰','🙌','✨','🎉','💖','😊','🫶','🤗','💐','🎊','👏','💗','🌙','🍀','🧡','🤍','💜','💙','❤️‍🔥']
+  title: ['✨','🌟','🔥','💡','📌','🎯','💫','⭐️','🪄','🔔','🧩','💎','🧡','🌈','📝','🔍','🪧','🗂️','🌻','🪩','🍊','🥨','🧿','📮'],
+  body:  ['🌿','🍃','🌸','🫧','☁️','🌷','🧸','💌','🪴','🌾','🪻','🌱','🍂','🕊️','🪶','🦋','🪺','🎐','🫙','🧺','🪵','🕯️','🧃','🫖','🪭','🎠','🧶','🧵'],
+  list:  ['✅','🔸','📍','💡','🔶','🎯','▫️','🔖','🟠','🟡','🟢','🟣','🧷','🗒️','📎','🔹','➰','〰️','🪁','💬','📮','🪅'],
+  end:   ['💕','🥰','🙌','✨','🎉','💖','😊','🫶','🤗','💐','🎊','👏','💗','🌙','🍀','🧡','🤍','💜','💙','❤️‍🔥','🥂','🌻','🎠','🍊']
+};
+
+// 用户常用的小红书符号：按位置提高出现概率，但仍遵守全篇去重规则。
+const XHS_FAVORITES = {
+  title: ['🔅','‼️','⛳️','🍒','🔺'],
+  body:  ['🔅','🍒','⛳️','‼️'],
+  list:  ['✅','🔅','🔺','🔻','⛳️','🍒','‼️'],
+  end:   ['🍒','⛳️','🔅','✅']
 };
 
 const XHS_THEMES = [
@@ -531,8 +539,10 @@ const XHS_THEMES = [
   {re: /猫|狗|宠物|毛孩子|铲屎|喵|汪|萌宠|小动物/, pool: ['🐱','🐶','🐾','🦴','🐕','🐈','🐰','🦜','🐹','🧶','🥕','🪶','🏡','💛']},
   {re: /赚钱|省钱|理财|存钱|预算|工资|收入|消费|价格|优惠|折扣|便宜/, pool: ['💰','💳','🧾','🏦','📈','🪙','💵','🧮','🏷️','🎟️','🛒','📊','💸','🔐']},
   {re: /爱情|恋爱|喜欢|心动|约会|结婚|婚姻|友情|朋友|闺蜜|关系|情绪|治愈/, pool: ['💞','💗','💌','🫶','🌹','🫂','🎀','💐','🥂','🌙','🕯️','🦋','🩷','🤍']},
-  {re: /提醒|注意|避雷|千万|不要|错误|风险|踩坑|警告|重要|必看/, pool: ['⚠️','🚨','❗','⛔','🔔','📣','🛑','🔍','🧯','🆘','❕','🧐']},
-  {re: /方法|技巧|步骤|教程|建议|经验|总结|干货|指南|秘诀|清单|重点/, pool: ['🧠','🧩','📝','🗒️','🧭','🔑','🛠️','📚','💡','🎯','🪜','🧷','📌','🔍']}
+  {re: /提醒|注意|避雷|千万|不要|错误|风险|踩坑|警告|重要|必看/, pool: ['‼️','🔺','🔻','⚠️','🚨','❗','⛔','🔔','📣','🛑','🔍','🧯','🆘','❕','🧐']},
+  {re: /方法|技巧|步骤|教程|建议|经验|总结|干货|指南|秘诀|清单|重点/, pool: ['✅','🔅','⛳️','🧠','🧩','📝','🗒️','🧭','🔑','🛠️','📚','💡','🎯','🪜','🧷','📌','🔍']},
+  {re: /优点|推荐|值得|好处|提升|增加|上涨|成功|正确|适合|喜欢|完成/, pool: ['✅','🔺','🔅','⛳️','🍒','🌟','💯','👏','📈']},
+  {re: /缺点|不足|下降|减少|下跌|失败|不适合|问题|避雷|注意|谨慎/, pool: ['‼️','🔻','🔺','⚠️','📉','🛑','🔍']}
 ];
 const XHS_KEYCAP = {'1':'1️⃣','2':'2️⃣','3':'3️⃣','4':'4️⃣','5':'5️⃣','6':'6️⃣','7':'7️⃣','8':'8️⃣','9':'9️⃣','10':'🔟'};
 
@@ -546,21 +556,25 @@ function emojiPoolFor(text, role){
     if (theme.re.test(text)) themed = themed.concat(theme.pool);
   });
   const base = XHS_POOLS[role] || XHS_POOLS.body;
-  return uniqueEmoji(themed.length ? themed.concat(base) : base.concat(XHS_POOLS.body));
+  const favorites = XHS_FAVORITES[role] || XHS_FAVORITES.body;
+  return uniqueEmoji(favorites.concat(themed.length ? themed.concat(base) : base.concat(XHS_POOLS.body)));
 }
 
-function pickEmoji(pool, used){
+function pickEmoji(pool, used, preferred){
   const recent = used.slice(-10);
   const avail = pool.filter(function(e){ return recent.indexOf(e) === -1 && used.indexOf(e) === -1; });
   const relaxed = pool.filter(function(e){ return recent.indexOf(e) === -1; });
-  const src = avail.length ? avail : (relaxed.length ? relaxed : pool);
+  const normal = avail.length ? avail : (relaxed.length ? relaxed : pool);
+  const favoriteAvail = (preferred || []).filter(function(e){ return normal.indexOf(e) !== -1; });
+  // 约 58% 的机会从常用符号中选；常用符号用完后自然回到完整主题库。
+  const src = favoriteAvail.length && Math.random() < 0.58 ? favoriteAvail : normal;
   const e = src[Math.floor(Math.random() * src.length)];
   used.push(e);
   return e;
 }
 
 function xhsEmoji(text, role, used){
-  return pickEmoji(emojiPoolFor(text, role), used);
+  return pickEmoji(emojiPoolFor(text, role), used, XHS_FAVORITES[role] || XHS_FAVORITES.body);
 }
 
 function xhsLayout(text){
@@ -1284,3 +1298,4 @@ renderStats('out', '');
 </script>
 </body>
 </html>
+
